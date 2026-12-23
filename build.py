@@ -1,8 +1,10 @@
 import argparse
+import filecmp
 import hashlib
 import json
 import os
 import plistlib
+import re
 import secrets
 import shutil
 import struct
@@ -34,6 +36,10 @@ def save_setting(name, value):
     SETTINGS.write_text(json.dumps({**load_settings(), name: value}, indent=2) + "\n", encoding="utf-8")
 
 
+def log(message):
+    print(time.strftime("%F %T"), message, flush=True)
+
+
 def git(*arguments, timeout=10):
     environment = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
     try:
@@ -53,13 +59,35 @@ def supported_versions(revision="HEAD"):
 
 def mods_hash():
     digest = hashlib.sha256()
-    for path in [HERE / "overlay.js", *sorted(MODS.glob("*.js"))]:
+    for path in [HERE / "overlay.js", *sorted(MODS.glob("*.js*"))]:
         digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()
 
 
 def t3_version(app):
     return plistlib.loads((app / "Contents/Info.plist").read_bytes())["CFBundleShortVersionString"]
+
+
+def patch_interface(target, patch):
+    paths = list(target.glob(patch["file"]))
+    if len(paths) != 1:
+        return False
+    source = paths[0].read_text(encoding="utf-8")
+    names = {}
+    for pattern in patch["names"]:
+        matches = [match.groupdict() for match in re.finditer(pattern, source)]
+        if not matches or any(match != matches[0] for match in matches):
+            return False
+        names.update(matches[0])
+
+    def fill(template):
+        return re.sub("«(.+?)»", lambda name: names[name[1]], template)
+
+    source, count = re.subn(patch["find"], lambda _: fill(patch["replace"]), source)
+    if count != 1:
+        return False
+    paths[0].write_text(f"{source}\n{fill(patch['append'])}\n", encoding="utf-8")
+    return True
 
 
 def page_config(app, setup_url=None):
@@ -73,7 +101,6 @@ def page_config(app, setup_url=None):
         "updateAvailable": is_released,
         "modsHash": mods_hash(),
         "setupId": load_settings().get("setupId"),
-        "mods": sorted(mod.name for mod in MODS.glob("*.js")),
         "setupUrl": setup_url,
     }
 
@@ -101,14 +128,32 @@ def config_script(config):
     return f"window.t3CodeOverlay = {json.dumps(config)};\n"
 
 
-def write_mods(target, config):
-    shutil.rmtree(target / "mods", ignore_errors=True)
-    shutil.copytree(MODS, target / "mods")
-    shutil.copyfile(HERE / "overlay.js", target / "overlay.js")
-    (target / "config.js").write_text(config_script(config), encoding="utf-8")
+def add_mods(target):
+    added = []
+    (target / "mods").mkdir()
+    for mod in sorted(MODS.glob("*.js")):
+        patch = mod.with_suffix(".patch.json")
+        if patch.exists() and not patch_interface(target, json.loads(patch.read_text(encoding="utf-8"))):
+            log(f"{mod.stem} does not fit this version of T3 Code and is off")
+            continue
+        shutil.copyfile(mod, target / "mods" / mod.name)
+        added.append(mod.name)
+    return added
 
 
-def build(app, asar_path, setup_url=None):
+def replace_changed_files(source, target):
+    old_files = {path.relative_to(target) for path in target.rglob("*") if path.is_file()}
+    new_files = {path.relative_to(source) for path in source.rglob("*") if path.is_file()}
+    for name in new_files:
+        if name not in old_files or not filecmp.cmp(source / name, target / name, shallow=False):
+            (target / name).parent.mkdir(parents=True, exist_ok=True)
+            os.replace(source / name, target / name)
+    for name in old_files - new_files:
+        (target / name).unlink()
+    shutil.rmtree(source)
+
+
+def build(app, asar_path, setup_url=None, reload_window=True):
     version = app_version(asar_path)
     shutil.rmtree(NEXT, ignore_errors=True)
     with asar_path.open("rb") as asar:
@@ -124,20 +169,30 @@ def build(app, asar_path, setup_url=None):
         raise ValueError("index.html changed, the mods were not added")
     tags = '<script src="/config.js"></script><script src="/overlay.js"></script>'
     index.write_text(html.replace("</head>", f"{tags}</head>"), encoding="utf-8")
-    config = page_config(app, setup_url)
-    write_mods(NEXT, config)
+    config = {**page_config(app, setup_url), "mods": add_mods(NEXT)}
+    (NEXT / "config.js").write_text(config_script(config), encoding="utf-8")
+    shutil.copyfile(HERE / "overlay.js", NEXT / "overlay.js")
     if app_version(asar_path) != version:
         raise ValueError("T3 Code changed during the build")
     (NEXT / ".app-version").write_text(version, encoding="utf-8")
 
-    shutil.rmtree(OUT, ignore_errors=True)
-    NEXT.rename(OUT)
+    if reload_window or not is_current(asar_path):
+        shutil.rmtree(OUT, ignore_errors=True)
+        NEXT.rename(OUT)
+    else:
+        replace_changed_files(NEXT, OUT)
     return config
 
 
 def is_current(asar_path):
     marker = OUT / ".app-version"
     return marker.exists() and marker.read_text(encoding="utf-8") == app_version(asar_path)
+
+
+def is_config_current(app):
+    script = (OUT / "config.js").read_text(encoding="utf-8")
+    saved = json.loads(script[script.index("{") : script.rindex("}") + 1])
+    return all(saved.get(name) == value for name, value in page_config(app).items())
 
 
 def pull_new_version(app):
@@ -153,10 +208,6 @@ def pull_new_version(app):
     return git("rev-parse", "HEAD") != before
 
 
-def log(message):
-    print(time.strftime("%F %T"), message, flush=True)
-
-
 def update_in_background(app, asar_path):
     for _ in range(12):
         try:
@@ -166,9 +217,8 @@ def update_in_background(app, asar_path):
             if not is_current(asar_path):
                 log(f"rebuilt for T3 Code {build(app, asar_path)['version']}")
                 return
-            config = page_config(app)
-            if (OUT / "config.js").read_text(encoding="utf-8") != config_script(config):
-                write_mods(OUT, config)
+            if not is_config_current(app):
+                build(app, asar_path, reload_window=False)
                 log("updated the mods")
             return
         except (OSError, ValueError, KeyError, struct.error) as error:
@@ -264,7 +314,7 @@ def install(app, asar_path):
         except KeyboardInterrupt:
             raise SystemExit("\nStopped. Run build.py again to choose auto-update.")
         save_setting("autoUpdate", auto_update)
-        write_mods(OUT, page_config(app))
+        build(app, asar_path, reload_window=False)
     if auto_update:
         enable_auto_update(app, asar_path)
     else:

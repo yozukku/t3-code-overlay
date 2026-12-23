@@ -14,10 +14,11 @@ Small mods for the official T3 Code desktop app on macOS.
 ## Mods
 
 - **[Switch projects](mods/project-switch.js)** with <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>[</kbd> and <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>]</kbd>, while your open thread stays put.
+- **[Session usage](mods/session-usage.js)** shows the limits of every account your chat and its subagents used, right in the thread panel.
 
 ## Adding a mod
 
-Put a `.js` file in `mods/`, run `python3 build.py` and add a line to the list above.
+Put a `.js` file in `mods/`, run `python3 build.py` and add a line to the list above. If it has to change T3 Code itself, add a `.patch.json` with the same name, like [`session-usage`](mods/session-usage.patch.json) does.
 
 Mods have full access to T3 Code, including your threads and agents. Only add scripts you have read.
 

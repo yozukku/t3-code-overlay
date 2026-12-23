@@ -1,0 +1,12 @@
+{
+  "file": "assets/ChatView-*.js",
+  "names": [
+    "usage:(?P<shown>[\\w$]+)\\.usage\\?\\(0,(?P<jsx>[\\w$]+)\\.jsx\\)\\((?P<Usage>[\\w$]+),\\{\\.\\.\\.(?P<panel>[\\w$]+)\\.usage,environmentId:(?P=panel)\\.environmentId,cwd:(?P=panel)\\.gitCwd\\}\\):null",
+    "let [\\w$]+=[\\w$]+,[\\w$]+=(?P<useThread>[\\w$]+)\\((?P<ref>[\\w$]+)\\)\\?\\.projection\\?\\?null,[\\w$]+=[\\w$]+\\((?P=ref)\\),[\\w$]+=(?P<useSubagentThreads>[\\w$]+)\\((?P=ref)\\)",
+    "(?P<useSubagentLoading>[\\w$]+)\\([\\w$]+,!0\\);let [\\w$]+;[^;]{0,60}\\([\\w$]+=[\\w$]+\\.familyAtom\\(",
+    "\\(0,(?P<react>[\\w$]+)\\.useMemo\\)"
+  ],
+  "find": "usage:[\\w$]+\\.usage\\?\\(0,[\\w$]+\\.jsx\\)\\([\\w$]+,\\{\\.\\.\\.[\\w$]+\\.usage,environmentId:[\\w$]+\\.environmentId,cwd:[\\w$]+\\.gitCwd\\}\\):null",
+  "replace": "usage:«shown».usage?(0,«jsx».jsx)(t3CodeSessionUsage,{...«panel».usage,environmentId:«panel».environmentId,cwd:«panel».gitCwd,threadId:«panel».isServerThread?«panel».threadId:null}):null",
+  "append": "function t3CodeSessionUsage({threadId,...current}){const{environmentId}=current;const thread=(0,«react».useMemo)(()=>threadId===null?null:{environmentId,threadId},[environmentId,threadId]);«useSubagentLoading»(thread,true);const projection=«useThread»(thread)?.projection??null;const subagentThreads=«useSubagentThreads»(thread);const providers=window.t3CodeMods?.sessionUsage?.({current,projection,subagentThreads})??[current];return providers.map(provider=>(0,«jsx».jsx)(«Usage»,{...current,...provider},provider.providerInstanceId))}"
+}
