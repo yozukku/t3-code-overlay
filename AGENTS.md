@@ -35,3 +35,13 @@ This repo is public. Nothing in it may identify the user or describe their setup
 - Write "the user" when a doc needs to mention them.
 
 Check the diff for this before every commit.
+
+## 4. Tag supported T3 Code versions
+
+- Put the tag `t3-<version>`, for example `t3-0.1.17`, on the first commit that supports that T3 Code version. Every later commit supports it too, until the next tag.
+- Check every mod in that T3 Code version before you tag. The nearest tag turns the mods on without asking.
+- One tag per T3 Code version. Never move or delete a pushed tag.
+
+## 5. Push only finished work to `main`
+
+Installed copies with auto-update pull `main` by themselves, so every push reaches people within hours. Keep unfinished work on another branch.
