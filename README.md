@@ -1,4 +1,4 @@
-# t3-overlay
+# t3-code-overlay
 
 Small mods for the official T3 Code desktop app on macOS. The app itself is not modified: `build.py` copies its bundled frontend, adds every script from `mods/`, and T3 Code loads the result as a custom frontend.
 
