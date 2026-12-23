@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
+  <title id="t">How t3-code-overlay works</title>
+  <desc id="d">build.py takes a copy of the T3 Code interface and adds the scripts from the mods folder. T3 Code opens the result instead of its own interface.</desc>
+  <style>
+    svg{--bg:#f6f6f3;--glow1:#cfdefb;--glow2:#e4dcfb;--card:#fff;--line:#e3e3df;--ink:#14161c;--mute:#5a5f6b;--accent:#2f5bea;--tint:#e9effe;--term:#14161c;--dim:#8a90a0;--shadow:.09}
+    @media (prefers-color-scheme:dark){svg{--bg:#0f1116;--glow1:#1b2a55;--glow2:#2b2250;--card:#1a1d25;--line:#2c303b;--ink:#f1f2f5;--mute:#a6acba;--accent:#7d9bff;--tint:#232c47;--term:#0b0d11;--dim:#8a90a0;--shadow:.4}}
+    text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .card{fill:var(--card);stroke:var(--line)}
+    .mute{fill:var(--mute)}
+    .title{font-size:25px;font-weight:700;letter-spacing:-.4px}
+    .desc{font-size:20px;fill:var(--mute)}
+    .icon{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .label{font-size:20px;font-weight:600;fill:var(--accent)}
+    .line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <defs>
+    <radialGradient id="g1"><stop offset="0" style="stop-color:var(--glow1)"/><stop offset="1" style="stop-color:var(--glow1);stop-opacity:0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" style="stop-color:var(--glow2)"/><stop offset="1" style="stop-color:var(--glow2);stop-opacity:0"/></radialGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" style="flood-opacity:var(--shadow)"/></filter>
+      <g id="command"><path d="M9 9h6v6H9zM9 9V6a3 3 0 1 0-3 3zM15 9h3a3 3 0 1 0-3-3zM15 15v3a3 3 0 1 0 3-3zM9 15H6a3 3 0 1 0 3 3z"/></g>
+    <g id="bell"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></g>
+    <g id="drop"><path d="M12 3c4 5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2-6 6-11z"/></g>
+    <g id="layout"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></g>
+    <g id="search"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"/></g>
+    <g id="clock"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2"/></g>
+    <g id="star"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></g>
+    <g id="chat"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></g>
+    <g id="chart"><path d="M5 20v-7M12 20V4M19 20v-11"/></g>
+    <g id="moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></g>
+    <g id="bolt"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></g>
+  </defs>
+  <clipPath id="frame"><rect width="1200" height="440" rx="24"/></clipPath>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="440" style="fill:var(--bg)"/>
+    <ellipse cx="1140" cy="0" rx="520" ry="320" fill="url(#g1)"/>
+    <ellipse cx="40" cy="440" rx="480" ry="260" fill="url(#g2)"/>
+  </g>
+  <g transform="translate(56 56)">
+    <rect class="card" width="300" height="206" rx="18" filter="url(#s)"/>
+    <path d="M18 .5H92.5v205H18A17.5 17.5 0 0 1 .5 188V18A17.5 17.5 0 0 1 18 .5z" style="fill:var(--bg)"/><path d="M92.5 0v206" style="stroke:var(--line)"/>
+    <circle cx="20" cy="22" r="5" fill="#ff5f57"/><circle cx="37" cy="22" r="5" fill="#febc2e"/><circle cx="54" cy="22" r="5" fill="#28c840"/>
+    <rect x="16" y="56" width="60" height="10" rx="5" style="fill:var(--line)"/><rect x="16" y="80" width="48" height="10" rx="5" style="fill:var(--line)"/><rect x="16" y="104" width="56" height="10" rx="5" style="fill:var(--line)"/><rect x="16" y="128" width="42" height="10" rx="5" style="fill:var(--line)"/>
+    <g style="fill:var(--line)"><rect x="116" y="56" width="150" height="10" rx="5"/><rect x="116" y="78" width="112" height="10" rx="5"/></g>
+    <rect x="116" y="164" width="164" height="26" rx="9" style="fill:none;stroke:var(--line);stroke-width:1.5"/>
+  </g>
+  <path class="line" d="M392 145v28M378 159h28"/>
+  <g transform="translate(428 57)">
+    <rect class="card" x="0" y="0" width="60" height="60" rx="15"/><use href="#command" class="icon" x="18" y="18"/>
+    <rect class="card" x="72" y="0" width="60" height="60" rx="15"/><use href="#bell" class="icon" x="90" y="18"/>
+    <rect class="card" x="144" y="0" width="60" height="60" rx="15"/><use href="#drop" class="icon" x="162" y="18"/>
+    <rect class="card" x="216" y="0" width="60" height="60" rx="15"/><use href="#layout" class="icon" x="234" y="18"/>
+    <rect class="card" x="0" y="72" width="60" height="60" rx="15"/><use href="#search" class="icon" x="18" y="90"/>
+    <rect class="card" x="72" y="72" width="60" height="60" rx="15"/><use href="#clock" class="icon" x="90" y="90"/>
+    <rect class="card" x="144" y="72" width="60" height="60" rx="15"/><use href="#star" class="icon" x="162" y="90"/>
+    <rect class="card" x="216" y="72" width="60" height="60" rx="15"/><use href="#chat" class="icon" x="234" y="90"/>
+    <rect class="card" x="0" y="144" width="60" height="60" rx="15"/><use href="#chart" class="icon" x="18" y="162"/>
+    <rect class="card" x="72" y="144" width="60" height="60" rx="15"/><use href="#moon" class="icon" x="90" y="162"/>
+    <rect class="card" x="144" y="144" width="60" height="60" rx="15"/><use href="#bolt" class="icon" x="162" y="162"/>
+    <rect x="217" y="145" width="58" height="58" rx="14" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 6;stroke-linecap:round"/><path class="icon" d="M246 166v16M238 174h16"/>
+  </g>
+  <path class="line" d="M730 159h88M806 147l13 12-13 12"/>
+  <text class="label mono" x="774" y="130" text-anchor="middle">build.py</text>
+  <g transform="translate(844 56)">
+    <rect class="card" width="300" height="206" rx="18" filter="url(#s)"/>
+    <path d="M18 .5H92.5v205H18A17.5 17.5 0 0 1 .5 188V18A17.5 17.5 0 0 1 18 .5z" style="fill:var(--bg)"/><path d="M92.5 0v206" style="stroke:var(--line)"/>
+    <circle cx="20" cy="22" r="5" fill="#ff5f57"/><circle cx="37" cy="22" r="5" fill="#febc2e"/><circle cx="54" cy="22" r="5" fill="#28c840"/>
+    <rect x="16" y="56" width="60" height="10" rx="5" style="fill:var(--accent)"/><rect x="16" y="80" width="48" height="10" rx="5" style="fill:var(--line)"/><rect x="16" y="104" width="56" height="10" rx="5" style="fill:var(--line)"/><rect x="16" y="128" width="42" height="10" rx="5" style="fill:var(--line)"/>
+    <g style="fill:var(--line)"><rect x="116" y="56" width="150" height="10" rx="5"/><rect x="116" y="78" width="112" height="10" rx="5"/></g>
+    <rect x="116" y="164" width="164" height="26" rx="9" style="fill:none;stroke:var(--line);stroke-width:1.5"/>
+    <g transform="translate(116 104)"><rect x="0" width="35" height="35" rx="9" style="fill:var(--tint)"/><use href="#command" class="icon" transform="translate(8 8) scale(.8)"/><rect x="43" width="35" height="35" rx="9" style="fill:var(--tint)"/><use href="#bell" class="icon" transform="translate(51 8) scale(.8)"/><rect x="86" width="35" height="35" rx="9" style="fill:var(--tint)"/><use href="#chart" class="icon" transform="translate(94 8) scale(.8)"/><rect x="129" width="35" height="35" rx="9" style="fill:var(--tint)"/><use href="#bolt" class="icon" transform="translate(137 8) scale(.8)"/></g>
+  </g>
+  <text class="title" x="56" y="326">T3 Code interface</text><text class="desc" x="56" y="362">A copy. The app itself</text><text class="desc" x="56" y="390">is never modified.</text>
+  <text class="title" x="428" y="326">Mods</text><text class="desc" x="428" y="362">As many as you like,</text><text class="desc" x="428" y="390">one small script each.</text>
+  <text class="title" x="844" y="326">T3 Code with mods</text><text class="desc" x="844" y="362">Opened instead of</text><text class="desc" x="844" y="390">the original interface.</text>
+</svg>
